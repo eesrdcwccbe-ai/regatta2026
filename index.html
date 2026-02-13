@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>National Regatta 2026 | CWC Official</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.js"></script>
@@ -11,7 +11,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // --- PASTE YOUR FIREBASE CONFIG HERE ---
 const firebaseConfig = {
   apiKey: "AIzaSyAWkP0R0_VsmqDGuYJWeMUSN0eXQ1P8tjA",
   authDomain: "regatta2026.firebaseapp.com",
@@ -21,10 +20,8 @@ const firebaseConfig = {
   appId: "1:836832918701:web:ca6ca7777410b2d01eda24",
   measurementId: "G-N4PX17XK2D"
 };
-
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-
         window.db = db; window.setDoc = setDoc; window.doc = doc;
         window.onSnapshot = onSnapshot; window.collection = collection;
         window.addDoc = addDoc; window.query = query; window.orderBy = orderBy;
@@ -32,64 +29,73 @@ const firebaseConfig = {
     
     <style>
         :root { --navy: #002B5B; --gold: #D4AF37; --teal: #1A5F7A; --glass: rgba(255, 255, 255, 0.98); }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Montserrat', sans-serif; color: var(--navy); background: #f4f7f9; overflow-x: hidden; }
 
-        /* Cinematic Entrance */
+        /* --- CINEMATIC COVER --- */
         #cover-page {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(rgba(0,43,91,0.65), rgba(0,43,91,0.65)), url('site_photo1.jpg') center/cover no-repeat;
+            background: linear-gradient(rgba(0,43,91,0.7), rgba(0,43,91,0.7)), url('site_photo1.jpg') center/cover no-repeat;
             display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white;
-            z-index: 3000; transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+            z-index: 3000; padding: 20px; transition: transform 0.6s ease-in-out;
         }
-        .hero-h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 8vw, 4.5rem); color: var(--gold); margin-bottom: 10px; }
-        .hero-timer { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 15px 30px; border-radius: 50px; font-size: 1.4rem; font-weight: 700; border: 2px solid var(--gold); margin-top: 20px; }
+        .hero-h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 8vw, 4rem); color: var(--gold); }
+        .hero-timer { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 12px 25px; border-radius: 50px; font-size: 1.1rem; border: 2px solid var(--gold); margin: 20px 0; }
 
-        /* Responsive Navbar */
-        nav { background: var(--navy); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
-        .nav-brand { display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; }
-        .nav-brand img { height: 45px; border: 1px solid white; border-radius: 4px; }
-        .nav-links { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; }
-        .nav-links a { color: white; text-decoration: none; font-weight: 700; font-size: 0.7rem; text-transform: uppercase; cursor: pointer; white-space: nowrap; padding: 5px 0; }
+        /* --- NAVIGATION --- */
+        nav { background: var(--navy); padding: 10px 15px; display: flex; flex-direction: column; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
+        .nav-top { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; }
+        .nav-top img { height: 40px; border: 1px solid white; border-radius: 4px; }
+        .nav-links { display: flex; gap: 15px; width: 100%; overflow-x: auto; scrollbar-width: none; }
+        .nav-links::-webkit-scrollbar { display: none; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap; padding: 5px 0; cursor: pointer; }
 
-        /* Content Sections */
-        .page-section { display: none; padding: 40px 15px; min-height: 90vh; animation: pageIn 0.6s ease; }
+        /* --- SECTIONS --- */
+        .page-section { display: none; padding: 20px 15px; min-height: 85vh; animation: fadeIn 0.4s ease; }
         .page-section.active { display: block; }
-        .glass-card { background: var(--glass); max-width: 1100px; margin: 0 auto; padding: 35px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .glass-card { background: var(--glass); width: 100%; max-width: 1000px; margin: 0 auto; padding: 20px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); }
         
-        /* Grid & Info Boxes */
-        .info-box { background: #f0f7f9; padding: 25px; border-radius: 15px; border-left: 6px solid var(--navy); margin: 20px 0; }
-        .committee-header { background: var(--teal); color: white; padding: 15px 25px; border-radius: 12px; font-family: 'Playfair Display'; margin: 30px 0 15px; border-left: 10px solid var(--gold); }
-        .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        .member-card { background: white; padding: 20px; border-radius: 15px; border-bottom: 4px solid var(--gold); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .info-box { background: #f0f7f9; padding: 15px; border-radius: 10px; border-left: 5px solid var(--navy); margin: 15px 0; font-size: 0.9rem; }
+        .committee-header { background: var(--teal); color: white; padding: 12px 20px; border-radius: 10px; font-family: 'Playfair Display'; margin: 25px 0 10px; border-left: 8px solid var(--gold); }
+        .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .member-card { background: white; padding: 15px; border-radius: 12px; border-bottom: 4px solid var(--gold); box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
         
-        /* Map Container */
-        .map-container { width: 100%; height: 500px; border-radius: 20px; border: 4px solid var(--navy); overflow: hidden; margin-top: 20px; }
-        
-        .btn { background: var(--navy); color: white; padding: 12px 30px; border: none; border-radius: 50px; cursor: pointer; font-weight: 700; text-transform: uppercase; transition: 0.3s; }
-        .btn:hover { background: var(--teal); transform: scale(1.03); }
+        .map-container { width: 100%; height: 400px; border-radius: 12px; border: 2px solid var(--navy); overflow: hidden; margin-top: 15px; position: relative; }
+        .btn { background: var(--navy); color: white; padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; text-align: center; }
 
-        @keyframes pageIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @media (max-width: 768px) { .nav-links { gap: 10px; } .hero-h1 { font-size: 2.2rem; } }
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; background: white; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #eee; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media (min-width: 768px) {
+            nav { flex-direction: row; justify-content: space-between; }
+            .nav-top { width: auto; margin-bottom: 0; }
+            .nav-links { width: auto; }
+            .btn { width: auto; }
+        }
     </style>
 </head>
 <body onload="initializeCloudSync()">
 
 <div id="cover-page">
-    <img src="Cwclogo.jpg" style="height:90px; margin-bottom:15px; border: 1px solid white; border-radius: 8px;">
-    <div style="font-weight:700; text-transform:uppercase; letter-spacing:2px; font-size:0.9rem;">Central Water Commission</div>
-    <div style="font-size:0.7rem; font-weight:300; letter-spacing:1px; margin-bottom:15px;">Cauvery & Southern Rivers Organisation</div>
+    <img src="Cwclogo.jpg" style="height:75px; margin-bottom:15px; border: 1px solid white; border-radius: 5px;">
+    <div style="font-weight:700; text-transform:uppercase; font-size:0.75rem; letter-spacing:1px;">Central Water Commission</div>
+    <div style="font-size:0.6rem; opacity:0.9; margin-bottom:10px;">Cauvery & Southern Rivers Organisation</div>
     <h1 class="hero-h1">National Regatta 2026</h1>
-    <p style="text-transform:uppercase; letter-spacing:3px; font-size:0.8rem; border-top:1px solid var(--gold); padding-top:10px;">Biligundlu HO Site | Feb 26-27, 2026</p>
+    <p style="text-transform:uppercase; letter-spacing:2px; font-size:0.7rem; border-top:1px solid var(--gold); padding-top:10px; margin-top:10px;">Biligundlu HO Site | Feb 26-27</p>
     <div id="timer" class="hero-timer"></div>
-    <button class="btn" style="margin-top: 30px;" onclick="enterPortal()">Enter Portal</button>
+    <button class="btn" style="padding: 12px 40px;" onclick="enterPortal()">Enter Portal</button>
 </div>
 
 <nav id="mainNav" style="display: none;">
-    <a onclick="navigate('home')" class="nav-brand">
-        <img src="Cwclogo.jpg" alt="CWC">
-        <div style="font-size: 0.75rem; line-height: 1.1;">Central Water Commission<br><span style="font-size: 0.45rem; font-weight: 400; opacity: 0.8;">Cauvery & Southern Rivers Organisation</span></div>
-    </a>
+    <div class="nav-top" onclick="navigate('home')">
+        <img src="Cwclogo.jpg" alt="Logo">
+        <div style="color:white; line-height:1.1;">
+            <p style="font-size: 0.65rem; font-weight:700;">Central Water Commission</p>
+            <p style="font-size: 0.45rem; opacity:0.8;">Cauvery & Southern Rivers Org.</p>
+        </div>
+    </div>
     <div class="nav-links">
         <a onclick="navigate('background')">Background</a>
         <a onclick="navigate('site')">Site Details</a>
@@ -103,58 +109,67 @@ const firebaseConfig = {
 <main>
     <section id="home" class="page-section active">
         <div class="glass-card" style="text-align:center;">
-            <h1 style="font-family:'Playfair Display'; color:var(--navy); font-size:2.8rem;">Official Event Portal</h1>
-            <p style="margin:20px 0; font-size:1.1rem;">National Level Workshop to Demonstrate & Evaluate performance of flow measurement instruments.</p>
-            <img src="site_photo1.jpg" style="width:100%; border-radius:20px; box-shadow:0 10px 40px rgba(0,0,0,0.15);">
+            <h1 style="font-family:'Playfair Display'; color:var(--navy); font-size:1.8rem;">Official Event Portal</h1>
+            <p style="margin:15px 0; font-size:0.85rem;">Welcome to the centralized logistical and technical portal.</p>
+            <img src="site_photo1.jpg" style="width:100%; border-radius:10px; margin-top:15px;">
         </div>
     </section>
 
     <section id="background" class="page-section">
         <div class="glass-card">
-            <h2>Background</h2>
-            <p style="text-align:justify; margin-top:20px; line-height:2;">
+            <h2>Background & Technical Scope</h2>
+            <p style="font-size:0.85rem; line-height:1.8; margin-top:15px; text-align:justify;">
                 Central Water Commission is organising a National Level Workshop to Demonstrate & Evaluate the performance of flow measurement instruments and techniques followed by Central Organization and other Allied Agencies for Hydrological Observation in Indian rivers. 
                 <br><br>
-                Performance assessment targets two objectives: (i) quality assurance of flow measurement instruments & methods and (ii) uncertainty analysis. Using <strong>moving-boat ADCP</strong> measurements, participants will assess discharge uncertainty using propagation methods like <strong>RiverFlowUA, QRev-UA and Oursin</strong>.
+                Performance assessment has two objectives: (i) quality assurance of flow measurement instruments & methods and (ii) uncertainty analysis of flow measurement instruments and methods. Quality assurance consists of instrument calibration, field validation, and in-situ intercomparison measurements (Regattas).
+                <br><br>
+                For <strong>moving-boat ADCP</strong> measurements, participants will assess discharge uncertainty using propagation methods like <strong>RiverFlowUA, QUant, QRev-UA and Oursin</strong>.
             </p>
+            
             <div class="info-box">
-                <strong>Workshop Objectives:</strong>
-                <ul style="margin-left:25px; margin-top:10px; line-height:2;">
+                <h4>Major Objectives:</h4>
+                <ul style="margin-left:20px; margin-top:10px;">
                     <li>Instrument comparison and validation.</li>
                     <li>Knowledge sharing and teamwork.</li>
-                    <li>Assessment of flow parameter using multiple measurement techniques.</li>
-                    <li>Assessment of operator proficiency.</li>
+                    <li>Assessment of same flow parameter using two measurement techniques.</li>
+                    <li>Assess operator proficiency.</li>
                 </ul>
             </div>
+            
         </div>
     </section>
 
     <section id="site" class="page-section">
         <div class="glass-card">
             <h2>Biligundlu HO Site</h2>
-            <p style="margin:15px 0; line-height:1.8;">Operated since 1971. Located on the Karnataka-TN border between Krishnarajasagara and Mettur Dam. Data is critical for implementing the Cauvery Water Disputes Tribunal’s Award.</p>
+            <p style="font-size:0.85rem; margin-top:10px; line-height:1.7;">
+                Operating since 1971, this station is a critical border site between Karnataka and Tamil Nadu, situated between the Krishnarajasagara reservoir and Mettur Dam. Data collected here supports the implementation of the Cauvery Water Disputes Tribunal’s Award.
+            </p>
+            
             <div class="info-box">
-                <h4>Observation Schedule</h4>
-                <ul style="font-size:0.9rem; line-height:2.2;">
-                    <li><strong>Water Level:</strong> 0800, 1300, 1800 Hrs (Hourly during monsoon).</li>
-                    <li><strong>Discharge:</strong> Daily at 0800 Hrs.</li>
-                    <li><strong>Sediment/Quality:</strong> Strictly observed.</li>
+                <h4>Observation Protocols</h4>
+                <ul style="font-size:0.85rem; line-height:2.2;">
+                    <li><strong>Water Level:</strong> recorded daily at 0800, 1300, and 1800 Hrs (hourly in monsoon).</li>
+                    <li><strong>Discharge:</strong> daily at 0800 Hrs with additional monsoon observations.</li>
+                    <li><strong>Parameters:</strong> Sediment and Water Quality analysis.</li>
                 </ul>
             </div>
-            <img src="site_photo5.jpg" style="width:100%; border-radius:15px; box-shadow:0 5px 20px rgba(0,0,0,0.1);">
+            <img src="site_photo5.jpg" style="width:100%; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
         </div>
     </section>
 
     <section id="route" class="page-section">
         <div class="glass-card">
-            <h2>Route Map & Directions</h2>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
-                <div class="info-box" style="font-size:0.8rem;"><strong>Leg 1:</strong> Bangalore Airport (BLR) to Holiday Valley Resort, Thandarai.</div>
-                <div class="info-box" style="font-size:0.8rem;"><strong>Leg 2:</strong> Holiday Valley Resort to Biligundlu Site (11km from Hogenakkal).</div>
+            <h2>Route Map & Transit</h2>
+            <div class="info-box">
+                <p><strong>Leg 1:</strong> Bangalore Airport (BLR) to Holiday Valley Resort.</p>
+                <p><strong>Leg 2:</strong> Resort to Biligundlu Site (11km from Hogenakkal).</p>
             </div>
             <div class="map-container">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15585.16540656041!2d77.8184646!3d12.123547!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae6f3697e8841b%3A0xc3b44b7f0f63b655!2sBiligundlu%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
-                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15581.44265435987!2d77.780000!3d12.150000!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTLCsDA5JzAwLjAiTiA3N8KwNDYnNDguMCJF!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
             </div>
         </div>
     </section>
@@ -169,19 +184,19 @@ const firebaseConfig = {
     <section id="register" class="page-section">
         <div class="glass-card">
             <h2>Arrival Registration</h2>
-            <p style="margin-bottom:20px; font-size:0.9rem;">Please provide your arrival details for logistics coordination.</p>
-            <form id="regForm" style="display:grid; gap:15px;">
-                <input type="text" id="org" placeholder="Organization" required style="padding:15px; border-radius:10px; border:1px solid #ccc;">
-                <input type="text" id="lead" placeholder="Lead Participant Name" required style="padding:15px; border-radius:10px; border:1px solid #ccc;">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <div><label style="font-size:0.7rem; font-weight:700;">Date of Arrival</label><input type="date" id="arrDate" required style="padding:12px; border-radius:10px; border:1px solid #ccc;"></div>
-                    <div><label style="font-size:0.7rem; font-weight:700;">Time of Arrival</label><input type="time" id="arrTime" required style="padding:12px; border-radius:10px; border:1px solid #ccc;"></div>
+            <p style="font-size:0.8rem; margin-bottom:15px;">Logistical coordination for transport and accommodation.</p>
+            <form id="regForm" style="display:grid; gap:10px;">
+                <input type="text" id="org" placeholder="Organization" required style="padding:12px; border-radius:8px; border:1px solid #ccc;">
+                <input type="text" id="lead" placeholder="Lead Participant" required style="padding:12px; border-radius:8px; border:1px solid #ccc;">
+                <div style="display:flex; gap:10px;">
+                    <input type="date" id="arrDate" required style="padding:12px; border-radius:8px; border:1px solid #ccc; flex:1;">
+                    <input type="time" id="arrTime" required style="padding:12px; border-radius:8px; border:1px solid #ccc; flex:1;">
                 </div>
-                <select id="hub" required style="padding:15px; border-radius:10px; border:1px solid #ccc;">
+                <select id="hub" required style="padding:12px; border-radius:8px; border:1px solid #ccc;">
                     <option value="" disabled selected>Arrival Hub</option>
                     <option>Bangalore Airport (BLR)</option>
                     <option>Bangalore Railway Station (SBC)</option>
-                    <option>Direct Arrival at Site</option>
+                    <option>Direct Arrival</option>
                 </select>
                 <button type="submit" class="btn">Register Arrival</button>
             </form>
@@ -190,20 +205,27 @@ const firebaseConfig = {
 
     <section id="admin" class="page-section">
         <div class="glass-card">
-            <h2>Admin Security Gateway</h2>
+            <h2>Admin Management</h2>
             <div id="adminLogin">
-                <input type="password" id="adminPass" placeholder="Enter Password" style="padding:15px; width:100%; border-radius:10px; border:1px solid #ccc; margin:20px 0;">
+                <input type="password" id="adminPass" placeholder="Enter Admin Password" style="padding:12px; width:100%; border-radius:8px; margin:10px 0; border:1px solid #ccc;">
                 <button class="btn" onclick="checkAdmin()">Login</button>
             </div>
-            
             <div id="adminControls" style="display:none; margin-top:20px;">
                 <div class="info-box">
-                    <h4>Cloud-Sync Committee List</h4>
-                    <input type="file" id="xlUpload" accept=".xlsx" style="margin-top:15px;">
-                    <button class="btn" onclick="syncCommittees()" style="margin-top:15px; background:var(--teal);">Sync Live Database</button>
+                    <p>Update Committee Database (Excel)</p>
+                    <input type="file" id="xlUpload" accept=".xlsx" style="margin-top:10px; font-size:0.75rem;">
+                    <button class="btn" onclick="syncCommittees()" style="margin-top:10px; background:var(--teal);">Sync Live</button>
                 </div>
-                <h3>Participant Arrivals</h3>
-                <div id="regList" style="margin-top:20px; overflow-x:auto;"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:25px;">
+                    <h3>Arrival Logistics List</h3>
+                    <button class="btn" onclick="exportArrivals()" style="background:#1D6F42; font-size:0.75rem;">Download Logistics Excel</button>
+                </div>
+                <div id="regListContainer" style="overflow-x:auto;">
+                    <table id="arrivalTable">
+                        <thead><tr><th>Lead</th><th>Organization</th><th>Date</th><th>Time</th><th>Hub</th></tr></thead>
+                        <tbody id="regBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </section>
@@ -212,7 +234,7 @@ const firebaseConfig = {
 <script>
     function enterPortal() {
         document.getElementById('cover-page').style.transform = 'translateY(-100%)';
-        setTimeout(() => { document.getElementById('mainNav').style.display = 'flex'; }, 800);
+        setTimeout(() => { document.getElementById('mainNav').style.display = 'flex'; }, 600);
     }
 
     function navigate(id) {
@@ -222,12 +244,11 @@ const firebaseConfig = {
     }
 
     function checkAdmin() {
-        // ADMIN PASSWORD: CWC@2026
         if(document.getElementById('adminPass').value === 'CWC@2026') {
             document.getElementById('adminLogin').style.display = 'none';
             document.getElementById('adminControls').style.display = 'block';
         } else {
-            alert("Incorrect Password!");
+            alert("Unauthorized Access!");
         }
     }
 
@@ -240,13 +261,12 @@ const firebaseConfig = {
             const workbook = XLSX.read(data, {type: 'array'});
             const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
             await window.setDoc(window.doc(window.db, "data", "committees"), { members: json });
-            alert("Universal Cloud Update Successful!");
+            alert("Cloud Database Synchronized!");
         };
         reader.readAsArrayBuffer(file);
     }
 
     function initializeCloudSync() {
-        // Sync Committees to all users
         window.onSnapshot(window.doc(window.db, "data", "committees"), (doc) => {
             if (doc.exists()) {
                 const groups = doc.data().members.reduce((acc, m) => {
@@ -258,22 +278,20 @@ const firebaseConfig = {
                 let html = '';
                 for (const [name, list] of Object.entries(groups)) {
                     html += `<div class="committee-header">${name}</div><div class="member-grid">`;
-                    html += list.map(m => `<div class="member-card"><strong>${m.Name}</strong><br><small style="color:var(--gold);font-weight:700;">${m.Designation}</small><p style="font-size:0.75rem; color:#666; margin-top:5px;">${m['Office Details']}</p></div>`).join('');
+                    html += list.map(m => `<div class="member-card"><strong>${m.Name}</strong><br><small style="color:var(--gold);font-weight:700;">${m.Designation}</small><p style="font-size:0.7rem; color:#666; margin-top:5px;">${m['Office Details']}</p></div>`).join('');
                     html += `</div>`;
                 }
                 document.getElementById('committeeContainer').innerHTML = html;
             }
         });
 
-        // Sync Registrations for Admin
         window.onSnapshot(window.collection(window.db, "registrations"), (snap) => {
-            let html = '<table style="width:100%; border-collapse:collapse; font-size:0.8rem;"><tr style="background:#eee;"><th>Lead Name</th><th>Date</th><th>Time</th><th>Hub</th></tr>';
+            let html = '';
             snap.forEach(doc => {
                 const d = doc.data();
-                html += `<tr style="border-bottom:1px solid #eee;"><td>${d.lead}</td><td>${d.arrDate}</td><td>${d.arrTime}</td><td>${d.hub}</td></tr>`;
+                html += `<tr><td>${d.lead}</td><td>${d.org}</td><td>${d.arrDate}</td><td>${d.arrTime}</td><td>${d.hub}</td></tr>`;
             });
-            html += '</table>';
-            document.getElementById('regList').innerHTML = html;
+            document.getElementById('regBody').innerHTML = html;
         });
     }
 
@@ -286,16 +304,22 @@ const firebaseConfig = {
             arrTime: document.getElementById('arrTime').value,
             hub: document.getElementById('hub').value
         });
-        alert("Arrival Details Registered Successfully!");
+        alert("Logistics Registration Complete!");
         e.target.reset();
     };
 
-    const eventTime = new Date("Feb 26, 2026 08:00:00").getTime();
+    function exportArrivals() {
+        const table = document.getElementById("arrivalTable");
+        const workbook = XLSX.utils.table_to_book(table);
+        XLSX.writeFile(workbook, "National_Regatta_Logistics_2026.xlsx");
+    }
+
+    const eventDate = new Date("Feb 26, 2026 08:00:00").getTime();
     setInterval(() => {
-        const diff = eventTime - new Date().getTime();
+        const diff = eventDate - new Date().getTime();
         const d = Math.floor(diff / (1000 * 60 * 60 * 24));
         const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        document.getElementById('timer').innerHTML = `${d}d : ${h}h to Regatta`;
+        document.getElementById('timer').innerHTML = `${d}d : ${h}h Left`;
     }, 1000);
 </script>
 </body>
