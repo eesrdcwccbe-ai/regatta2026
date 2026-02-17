@@ -3,316 +3,1453 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>National Regatta 2026 | CWC Official</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <title>National Regatta 2026 | CWC Official Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // Replace with your actual Firebase Project Config
-const firebaseConfig = {
-  apiKey: "AIzaSyAWkP0R0_VsmqDGuYJWeMUSN0eXQ1P8tjA",
-  authDomain: "regatta2026.firebaseapp.com",
-  projectId: "regatta2026",
-  storageBucket: "regatta2026.firebasestorage.app",
-  messagingSenderId: "836832918701",
-  appId: "1:836832918701:web:ca6ca7777410b2d01eda24",
-  measurementId: "G-N4PX17XK2D"
-};
+        const firebaseConfig = {
+          apiKey: "AIzaSyAWkP0R0_VsmqDGuYJWeMUSN0eXQ1P8tjA",
+          authDomain: "regatta2026.firebaseapp.com",
+          projectId: "regatta2026",
+          storageBucket: "regatta2026.firebasestorage.app",
+          messagingSenderId: "836832918701",
+          appId: "1:836832918701:web:ca6ca7777410b2d01eda24",
+          measurementId: "G-N4PX17XK2D"
+        };
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         window.db = db; window.setDoc = setDoc; window.doc = doc;
-        window.onSnapshot = onSnapshot; window.collection = collection; window.addDoc = addDoc;
+        window.onSnapshot = onSnapshot; window.collection = collection; 
+        window.addDoc = addDoc; window.query = query; window.orderBy = orderBy;
+        window.getDocs = getDocs; window.deleteDoc = deleteDoc;
+
+        // Signal Firebase is ready
+        window.firebaseReady = true;
+        document.dispatchEvent(new Event('firebaseReady'));
     </script>
     
     <style>
-        :root { --navy: #002B5B; --gold: #D4AF37; --teal: #1A5F7A; --glass: rgba(255, 255, 255, 0.98); }
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Montserrat', sans-serif; color: var(--navy); background: #f4f7f9; overflow-x: hidden; }
-
-        /* --- CINEMATIC COVER --- */
-        #cover-page {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(rgba(0,43,91,0.7), rgba(0,43,91,0.7)), url('site_photo1.jpg') center/cover no-repeat;
-            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white;
-            z-index: 3000; padding: 20px; transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        :root { 
+            --navy: #0A1628; 
+            --deep: #0D2137;
+            --gold: #C9A84C; 
+            --gold-light: #E8C96A;
+            --teal: #0E7490; 
+            --teal-light: #22A5C8;
+            --slate: #1E3A4F;
+            --muted: #6B8FA6;
+            --surface: #F4F7FA;
+            --glass: rgba(255, 255, 255, 0.97);
         }
-        .hero-h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 8vw, 3.5rem); color: var(--gold); line-height: 1.2; }
-        .hero-timer { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 12px 25px; border-radius: 50px; font-size: 1.1rem; border: 2px solid var(--gold); margin: 20px 0; font-weight: 700; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            color: var(--navy); 
+            background: var(--deep);
+            overflow-x: hidden; 
+        }
 
-        /* --- NAVIGATION --- */
-        nav { background: var(--navy); padding: 10px 15px; display: flex; flex-direction: column; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--gold); }
-        .nav-top { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; }
-        .nav-top img { height: 40px; border: 1px solid white; border-radius: 4px; }
-        .nav-links { display: flex; gap: 15px; width: 100%; overflow-x: auto; scrollbar-width: none; }
-        .nav-links a { color: white; text-decoration: none; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; white-space: nowrap; padding: 5px 0; cursor: pointer; }
+        /* ─── COVER PAGE ─────────────────────────────────────────── */
+        #cover-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            text-align: center; color: white;
+            z-index: 3000; padding: 20px; 
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.9s;
+            overflow: hidden;
+        }
 
-        /* --- CONTENT CARDS --- */
-        .page-section { display: none; padding: 30px 15px; min-height: 85vh; animation: fadeIn 0.4s ease; }
+        .cover-bg {
+            position: absolute; inset: 0;
+            background: 
+                url('site_photo1.jpg') center/cover no-repeat;
+            z-index: 0;
+        }
+
+        .cover-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                160deg,
+                rgba(10, 22, 40, 0.92) 0%,
+                rgba(14, 116, 144, 0.6) 50%,
+                rgba(10, 22, 40, 0.88) 100%
+            );
+            z-index: 1;
+        }
+
+        /* Ripple lines */
+        .cover-lines {
+            position: absolute; inset: 0; z-index: 1;
+            background-image: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 48px,
+                rgba(14, 116, 144, 0.06) 48px,
+                rgba(14, 116, 144, 0.06) 50px
+            );
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: riseIn 1.2s ease both;
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cover-logo {
+            height: 90px;
+            border: 2px solid rgba(201, 168, 76, 0.5);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 40px rgba(201, 168, 76, 0.2);
+        }
+
+        .hero-kicker {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            background: rgba(201, 168, 76, 0.12);
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            padding: 7px 22px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        .hero-org {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 300;
+            letter-spacing: 2px;
+            opacity: 0.85;
+            margin-bottom: 10px;
+        }
+
+        .hero-h1 { 
+            font-family: 'Cormorant Garamond', serif; 
+            font-size: clamp(2.8rem, 10vw, 5.5rem); 
+            color: white;
+            line-height: 1.0; 
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .hero-h1 span { color: var(--gold-light); }
+
+        .hero-tagline {
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
+            margin: 14px 0 28px;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-top: 1px solid rgba(201, 168, 76, 0.25);
+            border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+            padding: 16px 0;
+            margin-bottom: 32px;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .hero-meta-item i { color: var(--gold-light); font-size: 0.8rem; }
+
+        #timer {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 36px;
+        }
+
+        .timer-block {
+            background: rgba(10, 22, 40, 0.6);
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            backdrop-filter: blur(12px);
+            border-radius: 10px;
+            padding: 14px 18px;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .timer-val {
+            font-family: 'DM Mono', monospace;
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--gold-light);
+            line-height: 1;
+        }
+
+        .timer-lbl {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.5); }
+            70% { box-shadow: 0 0 0 18px rgba(201, 168, 76, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+            color: var(--navy);
+            padding: 17px 52px;
+            border: none;
+            border-radius: 100px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            animation: pulse-ring 2.5s infinite;
+            transition: transform 0.3s;
+        }
+
+        .enter-btn:hover { transform: scale(1.04); }
+
+        /* ─── NAVIGATION ─────────────────────────────────────────── */
+        nav { 
+            background: var(--navy);
+            border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+            padding: 14px 24px; 
+            display: flex; 
+            flex-direction: column; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000;
+        }
+        
+        .nav-top { 
+            display: flex; 
+            align-items: center; 
+            gap: 14px; 
+            width: 100%; 
+            margin-bottom: 14px;
+            cursor: pointer;
+        }
+        
+        .nav-top img { 
+            height: 44px; 
+            border: 1px solid rgba(201, 168, 76, 0.3); 
+            border-radius: 8px;
+        }
+
+        .nav-brand h3 {
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-brand p {
+            color: var(--muted);
+            font-size: 0.65rem;
+            margin-top: 2px;
+        }
+        
+        .nav-links { 
+            display: flex; 
+            gap: 6px; 
+            width: 100%; 
+            overflow-x: auto; 
+            scrollbar-width: none;
+        }
+
+        .nav-links::-webkit-scrollbar { display: none; }
+        
+        .nav-links a { 
+            color: rgba(255,255,255,0.6); 
+            text-decoration: none; 
+            font-weight: 500; 
+            font-size: 0.72rem; 
+            text-transform: uppercase; 
+            white-space: nowrap; 
+            padding: 9px 16px; 
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.25s;
+            letter-spacing: 0.5px;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-links a.active {
+            background: rgba(201, 168, 76, 0.12);
+            color: var(--gold-light);
+            border-color: rgba(201, 168, 76, 0.3);
+        }
+
+        .nav-links a.admin-link { color: var(--gold-light); }
+
+        /* ─── MAIN BACKGROUND ────────────────────────────────────── */
+        main {
+            background: var(--surface);
+            min-height: 100vh;
+        }
+
+        /* ─── SECTIONS ───────────────────────────────────────────── */
+        .page-section { 
+            display: none; 
+            padding: 48px 20px; 
+            animation: fadeIn 0.45s ease;
+        }
+        
         .page-section.active { display: block; }
-        .glass-card { background: var(--glass); width: 100%; max-width: 1000px; margin: 0 auto; padding: 25px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
         
-        .info-box { background: #f0f7f9; padding: 20px; border-radius: 12px; border-left: 6px solid var(--navy); margin: 20px 0; }
-        .committee-header { background: var(--teal); color: white; padding: 12px 20px; border-radius: 10px; font-family: 'Playfair Display'; margin: 30px 0 15px; border-left: 8px solid var(--gold); }
-        .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
-        .member-card { background: white; padding: 15px; border-radius: 15px; border-bottom: 4px solid var(--gold); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        
-        .timeline { border-left: 3px solid var(--gold); margin-left: 20px; padding-left: 20px; }
-        .timeline-item { margin-bottom: 25px; position: relative; }
-        .timeline-item::before { content: ''; width: 12px; height: 12px; background: var(--navy); border: 2px solid var(--gold); border-radius: 50%; position: absolute; left: -28px; top: 5px; }
-        
-        .btn { background: var(--navy); color: white; padding: 12px 30px; border: none; border-radius: 50px; cursor: pointer; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; display: inline-block; }
-        .img-placeholder { width: 100%; border-radius: 15px; margin: 15px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .glass-card { 
+            background: var(--glass); 
+            width: 100%; 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            padding: 44px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 60px rgba(10, 22, 40, 0.10);
+            border: 1px solid rgba(10, 22, 40, 0.06);
+        }
 
-        input, select { padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 100%; font-family: inherit; }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.4rem;
+            color: var(--navy);
+            margin-bottom: 8px;
+            font-weight: 700;
+            line-height: 1.15;
+        }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @media (min-width: 768px) { nav { flex-direction: row; justify-content: space-between; } .nav-top { width: auto; margin-bottom: 0; } }
+        .title-rule {
+            width: 56px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--teal));
+            border-radius: 2px;
+            margin: 12px 0 20px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+        }
+        
+        .info-box { 
+            background: linear-gradient(135deg, var(--surface) 0%, #E4EBF2 100%);
+            padding: 24px; 
+            border-radius: 12px; 
+            border-left: 4px solid var(--teal); 
+            margin: 24px 0;
+        }
+
+        .info-box h4 {
+            color: var(--navy);
+            margin-bottom: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Committee styles */
+        .committee-header { 
+            background: linear-gradient(135deg, var(--slate) 0%, var(--teal) 100%);
+            color: white; 
+            padding: 16px 24px; 
+            border-radius: 10px; 
+            margin: 32px 0 16px; 
+            border-left: 5px solid var(--gold);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        .member-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 16px; 
+        }
+        
+        .member-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(10,22,40,0.07);
+            border-bottom: 3px solid var(--gold); 
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .member-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .member-card strong {
+            color: var(--navy);
+            font-size: 1rem;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .member-card small {
+            color: var(--teal);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .member-card p {
+            color: var(--muted);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        /* Timeline */
+        .timeline { 
+            border-left: 2px solid rgba(201, 168, 76, 0.4); 
+            margin-left: 16px; 
+            padding-left: 28px; 
+        }
+        
+        .timeline-item { 
+            margin-bottom: 28px; 
+            position: relative; 
+        }
+        
+        .timeline-item::before { 
+            content: ''; 
+            width: 14px; 
+            height: 14px; 
+            background: var(--navy); 
+            border: 2px solid var(--gold); 
+            border-radius: 50%; 
+            position: absolute; 
+            left: -36px; 
+            top: 4px;
+        }
+
+        .timeline-item h4 { color: var(--navy); margin-bottom: 6px; font-size: 1rem; }
+        .timeline-item p { font-size: 0.88rem; line-height: 1.7; color: #444; }
+        
+        /* Forms */
+        .form-section-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 10px;
+            margin: 28px 0 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .form-section-header i { color: var(--gold-light); }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-row.two-col { grid-template-columns: 1fr 1fr; }
+        .form-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 7px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group label .required { color: #e74c3c; margin-left: 3px; }
+
+        input, select, textarea { 
+            padding: 12px 16px; 
+            border-radius: 8px; 
+            border: 1.5px solid #D8E3ED; 
+            width: 100%; 
+            font-family: 'DM Sans', inherit;
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
+            color: var(--navy);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.1);
+        }
+
+        .btn { 
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            color: white; 
+            padding: 14px 36px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            font-size: 0.85rem; 
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s, transform 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-secondary { background: linear-gradient(135deg, var(--gold) 0%, #B8942A 100%); color: var(--navy); }
+        .btn-success { background: linear-gradient(135deg, #1D6F42 0%, #27ae60 100%); }
+        .btn-full { width: 100%; justify-content: center; margin-top: 18px; }
+
+        .img-placeholder { 
+            width: 100%; 
+            border-radius: 12px; 
+            margin: 20px 0; 
+            box-shadow: 0 6px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Admin panel */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card-1 { background: linear-gradient(135deg, #0E7490 0%, #0891B2 100%); }
+        .stat-card-2 { background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%); }
+        .stat-card-3 { background: linear-gradient(135deg, #B45309 0%, #D97706 100%); }
+
+        .stat-value { font-size: 2.4rem; font-weight: 700; margin-bottom: 4px; font-family: 'DM Mono', monospace; }
+        .stat-label { font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 1px; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .data-table th {
+            background: var(--navy);
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td { padding: 13px 16px; border-bottom: 1px solid #F0F4F8; font-size: 0.84rem; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: #F8FAFC; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-flight { background: #DBEAFE; color: #1E40AF; }
+        .badge-train { background: #EDE9FE; color: #5B21B6; }
+        .badge-yes { background: #DCFCE7; color: #166534; }
+        .badge-no { background: #FEE2E2; color: #991B1B; }
+
+        /* Responsive */
+        @media (min-width: 768px) { 
+            nav { flex-direction: row; justify-content: space-between; align-items: center; } 
+            .nav-top { width: auto; margin-bottom: 0; }
+            .nav-links { width: auto; }
+        }
+
+        @media (max-width: 767px) {
+            .form-row.two-col, .form-row.three-col { grid-template-columns: 1fr; }
+            .glass-card { padding: 28px 20px; }
+            #timer { gap: 4px; }
+            .timer-block { padding: 10px 12px; min-width: 58px; }
+            .timer-val { font-size: 1.6rem; }
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(16px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            background: var(--navy);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 10px;
+            border-left: 4px solid var(--gold);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            z-index: 9999;
+            display: none;
+            font-size: 0.9rem;
+            max-width: 340px;
+            animation: slideIn 0.4s ease;
+        }
+
+        .toast.show { display: block; }
+        .toast.error { border-left-color: #e74c3c; }
+
+        @keyframes slideIn {
+            from { transform: translateX(350px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .contact-card {
+            background: #FFF8E7;
+            padding: 22px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid var(--gold);
+        }
+
+        .contact-card h4 { color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; font-size: 0.95rem; }
+        .contact-item { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; color: #374151; font-size: 0.88rem; }
+        .contact-item i { color: var(--teal); margin-top: 2px; flex-shrink: 0; }
+
+        /* Home stats bar */
+        .event-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .event-stat {
+            text-align: center;
+            padding: 20px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid rgba(10,22,40,0.06);
+        }
+
+        .event-stat-num {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: var(--teal);
+        }
+
+        .event-stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
     </style>
 </head>
-<body onload="initializeSync()">
+<body>
 
+<!-- ─── COVER PAGE ───────────────────────────────────────────── -->
 <div id="cover-page">
-    <img src="Cwclogo.jpg" style="height:80px; margin-bottom:15px; border: 1px solid white; border-radius: 8px;">
-    <div style="font-weight:700; text-transform:uppercase; font-size:0.8rem; letter-spacing:1px;">Central Water Commission</div>
-    <div style="font-size:0.6rem; opacity:0.9; margin-bottom:10px;">Cauvery & Southern Rivers Organisation</div>
-    <h1 class="hero-h1">National Regatta 2026</h1>
-    <p style="text-transform:uppercase; letter-spacing:2px; font-size:0.7rem; border-top:1px solid var(--gold); padding-top:10px; margin-top:10px;">Biligundlu HO Site | Feb 26-27</p>
-    <div id="timer" class="hero-timer"></div>
-    <button class="btn" onclick="enterPortal()">Enter Portal</button>
+    <div class="cover-bg"></div>
+    <div class="cover-overlay"></div>
+    <div class="cover-lines"></div>
+
+    <div class="cover-content">
+        <img src="Cwclogo.jpg" alt="CWC Logo" class="cover-logo">
+
+        <div class="hero-kicker">First of its kind technical event in India</div>
+
+        <div class="hero-org">Central Water Commission &nbsp;·&nbsp; Cauvery & Southern Rivers Organisation</div>
+
+        <h1 class="hero-h1">National <span>Regatta</span> 2026</h1>
+
+        <p class="hero-tagline">Flow Measurement Excellence</p>
+
+        <div class="hero-meta">
+            <div class="hero-meta-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Biligundlu HO Site, Tamil Nadu</span>
+            </div>
+            <div class="hero-meta-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>February 26 – 27, 2026</span>
+            </div>
+        </div>
+
+        <div id="timer">
+            <div class="timer-block"><div class="timer-val" id="t-days">00</div><div class="timer-lbl">Days</div></div>
+            <div class="timer-block"><div class="timer-val" id="t-hours">00</div><div class="timer-lbl">Hrs</div></div>
+            <div class="timer-block"><div class="timer-val" id="t-mins">00</div><div class="timer-lbl">Min</div></div>
+            <div class="timer-block"><div class="timer-val" id="t-secs">00</div><div class="timer-lbl">Sec</div></div>
+        </div>
+
+        <button class="enter-btn" onclick="enterPortal()">Enter Portal &nbsp;→</button>
+    </div>
 </div>
 
+<!-- ─── NAVIGATION ───────────────────────────────────────────── -->
 <nav id="mainNav" style="display: none;">
     <div class="nav-top" onclick="navigate('home')">
         <img src="Cwclogo.jpg" alt="Logo">
-        <div style="color:white; line-height:1.1;">
-            <p style="font-size: 0.65rem; font-weight:700;">Central Water Commission</p>
-            <p style="font-size: 0.45rem; opacity:0.8;">Cauvery & Southern Rivers Org.</p>
+        <div class="nav-brand">
+            <h3>Central Water Commission</h3>
+            <p>Cauvery & Southern Rivers Org.</p>
         </div>
     </div>
     <div class="nav-links">
-        <a onclick="navigate('background')">Background</a>
-        <a onclick="navigate('guidelines')">Guidelines</a>
-        <a onclick="navigate('site')">Site Details</a>
-        <a onclick="navigate('route')">Route Map</a>
-        <a onclick="navigate('committee')">Committees</a>
-        <a onclick="navigate('register')">Arrival Form</a>
-        <a onclick="navigate('admin')" style="color:var(--gold)">Admin</a>
+        <a onclick="navigate('home')" data-page="home"><i class="fas fa-home"></i> Home</a>
+        <a onclick="navigate('background')" data-page="background"><i class="fas fa-info-circle"></i> Background</a>
+        <a onclick="navigate('guidelines')" data-page="guidelines"><i class="fas fa-book"></i> Guidelines</a>
+        <a onclick="navigate('site')" data-page="site"><i class="fas fa-water"></i> Site Details</a>
+        <a onclick="navigate('route')" data-page="route"><i class="fas fa-route"></i> Route Map</a>
+        <a onclick="navigate('committee')" data-page="committee"><i class="fas fa-users"></i> Committees & Participating Team Members</a>
+        <a onclick="navigate('register')" data-page="register"><i class="fas fa-clipboard-list"></i> Arrival Form</a>
+        <a onclick="navigate('admin')" data-page="admin" class="admin-link"><i class="fas fa-lock"></i> Admin</a>
     </div>
 </nav>
 
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
 <main>
+    <!-- ─── HOME ─────────────────────────────────────────────── -->
     <section id="home" class="page-section active">
         <div class="glass-card" style="text-align:center;">
-            <h1 style="font-family:'Playfair Display'; color:var(--navy); font-size:2rem;">Official Event Portal</h1>
+            <h1 class="section-title">Welcome to the Official Event Portal</h1>
+            <div class="title-rule" style="margin-left:auto;margin-right:auto;"></div>
+            <p class="section-subtitle">National Level Workshop on Flow Measurement Excellence</p>
             <img src="site_photo1.jpg" class="img-placeholder" alt="Site Photo 1">
-        </div>
-    </section>
 
-    <section id="background" class="page-section">
-        <div class="glass-card">
-            <h2>Detailed Background</h2>
-            <p style="font-size:0.85rem; line-height:1.8; text-align:justify; margin-top:15px;">
-                Central Water Commission is organising a National Level Workshop to Demonstrate & Evaluate the performance of flow measurement instruments and techniques. This includes quality assurance and uncertainty analysis for instruments like moving-boat ADCP and methods such as RiverFlowUA, QRev-UA, and Oursin.
-            </p>
-            <img src="site_photo2.jpg" class="img-placeholder" alt="Site Photo 2">
-            <div class="info-box">
-                <strong>Workshop Objectives:</strong>
-                <ul style="margin-left:20px; font-size:0.8rem;">
-                    <li>Instrument comparison/validation.</li>
-                    <li>Knowledge sharing & teamwork.</li>
-                    <li>Operator proficiency assessment.</li>
+            <div class="event-stats">
+                <div class="event-stat">
+                    <div class="event-stat-num">2</div>
+                    <div class="event-stat-label">Event Days</div>
+                </div>
+                <div class="event-stat">
+                    <div class="event-stat-num">Feb 26</div>
+                    <div class="event-stat-label">Start Date</div>
+                </div>
+                <div class="event-stat">
+                    <div class="event-stat-num">BLR</div>
+                    <div class="event-stat-label">Nearest Airport</div>
+                </div>
+                <div class="event-stat">
+                    <div class="event-stat-num">1971</div>
+                    <div class="event-stat-label">Site Est.</div>
+                </div>
+            </div>
+
+            <div class="info-box" style="text-align: left;">
+                <h4><i class="fas fa-bullseye" style="color:var(--teal);margin-right:8px;"></i>Event Highlights</h4>
+                <ul style="margin-left:22px; font-size:0.88rem; line-height:2; color:#444;">
+                    <li>Demonstration & evaluation of flow measurement instruments</li>
+                    <li>Moving-boat ADCP and advanced techniques</li>
+                    <li>Quality assurance and uncertainty analysis</li>
+                    <li>Hands-on training and knowledge sharing</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <section id="guidelines" class="page-section">
+    <!-- ─── BACKGROUND ───────────────────────────────────────── -->
+    <section id="background" class="page-section">
         <div class="glass-card">
-            <h2>Guidelines</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <h4>Technical Protocols</h4>
-                    <p style="font-size:0.8rem;">Procedures for ADCP and Area-velocity methods are strictly defined for all participating teams.</p>
+            <h2 class="section-title">Event Background</h2>
+            <div class="title-rule"></div>
+            <p style="font-size:0.92rem; line-height:2; text-align:justify; color:#444;">
+                Central Water Commission is organizing a National Level Workshop to <strong>Demonstrate & Evaluate</strong> the performance of flow measurement instruments and techniques. This groundbreaking event includes quality assurance and uncertainty analysis for cutting-edge instruments like moving-boat ADCP and advanced methods such as RiverFlowUA, QRev-UA, and Oursin.
+            </p>
+            <img src="site_photo2.jpg" class="img-placeholder" alt="Site Photo 2">
+            <div class="info-box">
+                <h4><i class="fas fa-lightbulb" style="color:var(--teal);margin-right:8px;"></i>Workshop Objectives</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px;">
+                    <div style="background: white; padding: 16px; border-radius: 10px; border-top: 3px solid var(--teal);">
+                        <strong style="color:var(--navy);">Instrument Comparison</strong><br>
+                        <small style="color:#666;">Validate and compare various measurement techniques</small>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 10px; border-top: 3px solid var(--gold);">
+                        <strong style="color:var(--navy);">Knowledge Sharing</strong><br>
+                        <small style="color:#666;">Collaborative learning and teamwork</small>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 10px; border-top: 3px solid var(--slate);">
+                        <strong style="color:var(--navy);">Proficiency Assessment</strong><br>
+                        <small style="color:#666;">Evaluate operator skills and expertise</small>
+                    </div>
                 </div>
             </div>
-            <img src="site_photo3.jpg" class="img-placeholder" alt="Site Photo 3">
-            <a href="National_Regatta_Guidelines.pdf" download class="btn" style="background:var(--teal);">Download Guidelines PDF</a>
         </div>
     </section>
 
+    <!-- ─── GUIDELINES ───────────────────────────────────────── -->
+    <section id="guidelines" class="page-section">
+        <div class="glass-card">
+            <h2 class="section-title">Event Guidelines</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Technical Protocols & Procedures</p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4><i class="fas fa-cog" style="color:var(--teal);margin-right:8px;"></i>Technical Protocols</h4>
+                    <p>Standardized procedures for ADCP and Area-velocity methods are strictly defined for all participating teams to ensure consistency and accuracy.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4><i class="fas fa-chart-line" style="color:var(--teal);margin-right:8px;"></i>Quality Assurance</h4>
+                    <p>Comprehensive uncertainty analysis framework following international standards.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4><i class="fas fa-clipboard-check" style="color:var(--teal);margin-right:8px;"></i>Safety Requirements</h4>
+                    <p>All participants must adhere to safety protocols during field operations.</p>
+                </div>
+            </div>
+            <img src="site_photo3.jpg" class="img-placeholder" alt="Site Photo 3">
+            <a href="National_Regatta_Guidelines.pdf" download class="btn btn-secondary" style="margin-top: 20px;">
+                <i class="fas fa-download"></i> Download Guidelines PDF
+            </a>
+        </div>
+    </section>
+
+    <!-- ─── SITE DETAILS ─────────────────────────────────────── -->
     <section id="site" class="page-section">
         <div class="glass-card">
-            <h2>Biligundlu HO Site</h2>
-            <p style="font-size:0.85rem;">Operating since 1971. Karnataka-TN border site essential for the Cauvery Water Disputes Tribunal’s Award.</p>
+            <h2 class="section-title">Biligundlu HO Site</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Karnataka-Tamil Nadu Border Monitoring Station</p>
+            <p style="font-size:0.92rem; line-height:1.9; margin: 16px 0; color:#444;">
+                Operating continuously since <strong>1971</strong>, the Biligundlu Hydrological Observatory is a critical monitoring site on the Karnataka-Tamil Nadu border, essential for implementing the <strong>Cauvery Water Disputes Tribunal's Award</strong>.
+            </p>
             <img src="site_photo4.jpg" class="img-placeholder" alt="Site Photo 4">
             <div class="info-box">
-                <h4>Observations</h4>
-                <p style="font-size:0.8rem;">Level: 0800, 1300, 1800 Hrs | Discharge: Daily 0800 Hrs.</p>
+                <h4><i class="fas fa-water" style="color:var(--teal);margin-right:8px;"></i>Observation Schedule</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 14px;">
+                    <div style="background: white; padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2rem; color: var(--teal); font-family:'DM Mono',monospace; font-weight:500;">3×</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px; font-weight:600;">Water Level</div>
+                        <small style="color: #666;">0800, 1300, 1800 Hrs</small>
+                    </div>
+                    <div style="background: white; padding: 16px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2rem; color: var(--navy); font-family:'DM Mono',monospace; font-weight:500;">1×</div>
+                        <div style="font-size: 0.85rem; margin-top: 5px; font-weight:600;">Discharge</div>
+                        <small style="color: #666;">Daily at 0800 Hrs</small>
+                    </div>
+                </div>
             </div>
             <img src="site_photo5.jpg" class="img-placeholder" alt="Site Photo 5">
         </div>
     </section>
 
+    <!-- ─── ROUTE MAP ────────────────────────────────────────── -->
     <section id="route" class="page-section">
         <div class="glass-card">
-            <h2>Travel Logistics</h2>
+            <h2 class="section-title">Travel Logistics</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Comprehensive Journey Plan</p>
             <div class="timeline">
                 <div class="timeline-item">
-                    <strong>1. Hub: Kempegowda Intl Airport (BLR)</strong>
+                    <h4><i class="fas fa-plane" style="color:var(--teal);margin-right:8px;"></i>Step 1: Arrival Hub</h4>
+                    <p>Kempegowda International Airport (BLR), Bengaluru</p>
                 </div>
                 <div class="timeline-item">
-                    <strong>2. Airport to Resort</strong>
-                    <p style="font-size:0.8rem;">To: Holiday Valley Resort, Thandarai (~95 KM | ~3 Hrs)</p>
+                    <h4><i class="fas fa-hotel" style="color:var(--teal);margin-right:8px;"></i>Step 2: Airport to Resort</h4>
+                    <p><strong>Destination:</strong> Holiday Valley Resort, Thandarai<br><strong>Distance:</strong> ~95 KM | <strong>Duration:</strong> ~3 Hours</p>
                 </div>
                 <div class="timeline-item">
-                    <strong>3. Resort to Site</strong>
-                    <p style="font-size:0.8rem;">To: Biligundlu HO Site (~35 KM | ~50 Mins)</p>
+                    <h4><i class="fas fa-map-marked-alt" style="color:var(--teal);margin-right:8px;"></i>Step 3: Resort to Site</h4>
+                    <p><strong>Destination:</strong> Biligundlu HO Site<br><strong>Distance:</strong> ~35 KM | <strong>Duration:</strong> ~50 Minutes</p>
                 </div>
             </div>
-            <div style="height:350px; border-radius:15px; border:2px solid var(--navy); overflow:hidden;">
+            <div style="height:420px; border-radius:14px; border:2px solid rgba(10,22,40,0.1); overflow:hidden; margin-top: 28px; box-shadow: 0 6px 30px rgba(0,0,0,0.1);">
                 <iframe src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d498188.75128038746!2d77.47206148016465!3d12.706950294715784!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3bae1cfe75446265%3A0x296c70e9b1e23c1f!2sKempegowda%20International%20Airport%20Bengaluru!3m2!1d13.1986348!2d77.706593!4m5!1s0x3ba9595555555555%3A0x6396489a69006093!2sHoliday%20Valley%20Hotels%20And%20Resorts!3m2!1d12.6373!2d77.8596!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
             </div>
         </div>
     </section>
 
+    <!-- ─── COMMITTEES ───────────────────────────────────────── -->
     <section id="committee" class="page-section">
         <div class="glass-card">
-            <h2>Committees</h2>
-            <div id="committeeContainer"></div>
+            <h2 class="section-title">Committees &amp; Participating Team Members</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Organizing Team Members</p>
+            <div id="committeeContainer">
+                <div style="text-align:center; padding: 60px 20px; color: var(--muted);">
+                    <i class="fas fa-users" style="font-size:2.5rem; opacity:0.3; margin-bottom:16px; display:block;"></i>
+                    Committee data will appear here once uploaded by the admin.
+                </div>
+            </div>
         </div>
     </section>
 
+    <!-- ─── ARRIVAL FORM ─────────────────────────────────────── -->
     <section id="register" class="page-section">
         <div class="glass-card">
-            <h2>Arrival Registration</h2>
-            <form id="regForm" style="display:grid; gap:12px; margin-top:15px;">
-                <input type="text" id="org" placeholder="Organization" required>
-                <input type="text" id="lead" placeholder="Lead Participant" required>
-                <input type="date" id="arrDate" required>
-                <input type="time" id="arrTime" required>
-                <select id="hub" required>
-                    <option value="" disabled selected>Hub</option>
-                    <option>Bangalore Airport (BLR)</option>
-                    <option>Bangalore Station (SBC)</option>
-                    <option>Direct Arrival</option>
-                </select>
-                <button type="submit" class="btn">Submit</button>
-            </form>
+            <h2 class="section-title">Participant Arrival Registration</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Arrival Date: 25th February 2026 | Location: Bengaluru</p>
+            
+            <div class="contact-card">
+                <h4><i class="fas fa-headset"></i>Transportation Team Contact Details</h4>
+                <div class="contact-item">
+                    <i class="fas fa-user"></i>
+                    <div>
+                        <strong>Transportation Coordinator:</strong> [Name to be updated]<br>
+                        <small><i class="fas fa-phone"></i> Mobile: [Number to be updated]</small>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-user"></i>
+                    <div>
+                        <strong>Alternate Contact Person:</strong> [Name to be updated]<br>
+                        <small><i class="fas fa-phone"></i> Mobile: [Number to be updated]</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-exclamation-circle" style="color:var(--teal);margin-right:8px;"></i>Important Instructions</h4>
+                <ol style="margin-left:22px; font-size:0.88rem; line-height:2; color:#444;">
+                    <li>Kindly share arrival details at least <strong>3 days prior</strong> to the event.</li>
+                    <li>Inform immediately in case of delay or cancellation.</li>
+                    <li>Keep contact numbers active on arrival day.</li>
+                </ol>
+            </div>
+
+            <!-- Flight Section -->
+            <div class="form-section-header">
+                <i class="fas fa-plane"></i>
+                <span>Flight Arrival Details</span>
+            </div>
+            <p style="font-size: 0.82rem; color: #666; margin-bottom: 18px;">
+                <i class="fas fa-map-marker-alt" style="color:var(--teal);"></i> Kempegowda International Airport, Bengaluru (BLR)
+            </p>
+
+            <div class="form-row two-col">
+                <div class="form-group">
+                    <label>Name of Participant <span class="required">*</span></label>
+                    <input type="text" id="flight_name">
+                </div>
+                <div class="form-group">
+                    <label>Organization/Team <span class="required">*</span></label>
+                    <input type="text" id="flight_org">
+                </div>
+            </div>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label>Flight Name & No.</label>
+                    <input type="text" id="flight_number" placeholder="e.g., AI 501">
+                </div>
+                <div class="form-group">
+                    <label>Date of Arrival <span class="required">*</span></label>
+                    <input type="date" id="flight_date" value="2026-02-25">
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="time" id="flight_time">
+                </div>
+            </div>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label>From (City)</label>
+                    <input type="text" id="flight_from" placeholder="e.g., Mumbai">
+                </div>
+                <div class="form-group">
+                    <label>Terminal</label>
+                    <select id="flight_terminal">
+                        <option value="">Select Terminal</option>
+                        <option>Terminal 1</option>
+                        <option>Terminal 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number <span class="required">*</span></label>
+                    <input type="tel" id="flight_contact" placeholder="10-digit mobile number">
+                </div>
+            </div>
+            <div class="form-row two-col">
+                <div class="form-group">
+                    <label>Pickup Required? <span class="required">*</span></label>
+                    <select id="flight_pickup">
+                        <option value="">Select Option</option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <input type="text" id="flight_remarks" placeholder="Any special requirements">
+                </div>
+            </div>
+            <button type="button" class="btn btn-full" onclick="submitArrival('flight')">
+                <i class="fas fa-paper-plane"></i> Submit Flight Arrival Details
+            </button>
+
+            <!-- Train Section -->
+            <div class="form-section-header" style="margin-top: 40px;">
+                <i class="fas fa-train"></i>
+                <span>Railway Arrival Details</span>
+            </div>
+            <p style="font-size: 0.82rem; color: #666; margin-bottom: 8px;">
+                <i class="fas fa-map-marker-alt" style="color:var(--teal);"></i> Major Railway Stations in Bengaluru:
+            </p>
+            <ul style="font-size: 0.8rem; color: #666; margin-bottom: 18px; margin-left: 20px; line-height: 2;">
+                <li>KSR Bengaluru City Junction (SBC)</li>
+                <li>Yeshvantpur Junction (YPR)</li>
+                <li>Krishnarajapuram Railway Station (KJM)</li>
+            </ul>
+
+            <div class="form-row two-col">
+                <div class="form-group">
+                    <label>Name of Participant <span class="required">*</span></label>
+                    <input type="text" id="train_name">
+                </div>
+                <div class="form-group">
+                    <label>Organization/Team <span class="required">*</span></label>
+                    <input type="text" id="train_org">
+                </div>
+            </div>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label>Train Name & No.</label>
+                    <input type="text" id="train_number" placeholder="e.g., Shatabdi 12028">
+                </div>
+                <div class="form-group">
+                    <label>Date of Arrival <span class="required">*</span></label>
+                    <input type="date" id="train_date" value="2026-02-25">
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="time" id="train_time">
+                </div>
+            </div>
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label>From (City)</label>
+                    <input type="text" id="train_from" placeholder="e.g., Chennai">
+                </div>
+                <div class="form-group">
+                    <label>Station <span class="required">*</span></label>
+                    <select id="train_station">
+                        <option value="">Select Station</option>
+                        <option>KSR Bengaluru City Junction (SBC)</option>
+                        <option>Yeshvantpur Junction (YPR)</option>
+                        <option>Krishnarajapuram (KJM)</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number <span class="required">*</span></label>
+                    <input type="tel" id="train_contact" placeholder="10-digit mobile number">
+                </div>
+            </div>
+            <div class="form-row two-col">
+                <div class="form-group">
+                    <label>Pickup Required? <span class="required">*</span></label>
+                    <select id="train_pickup">
+                        <option value="">Select Option</option>
+                        <option>Yes</option>
+                        <option>No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <input type="text" id="train_remarks" placeholder="Any special requirements">
+                </div>
+            </div>
+            <button type="button" class="btn btn-full" onclick="submitArrival('train')">
+                <i class="fas fa-paper-plane"></i> Submit Railway Arrival Details
+            </button>
         </div>
     </section>
 
+    <!-- ─── ADMIN PANEL ───────────────────────────────────────── -->
     <section id="admin" class="page-section">
         <div class="glass-card">
-            <h2>Admin Panel</h2>
+            <h2 class="section-title"><i class="fas fa-shield-alt" style="font-size:1.8rem;vertical-align:middle;margin-right:10px;"></i>Admin Control Panel</h2>
+            <div class="title-rule"></div>
+            <p class="section-subtitle">Secure Access Portal</p>
+            
             <div id="adminLogin">
-                <input type="password" id="adminPass" placeholder="Enter Password" style="margin:15px 0;">
-                <button class="btn" onclick="checkAdmin()">Login</button>
-            </div>
-            <div id="adminControls" style="display:none; margin-top:20px;">
-                <div class="info-box">
-                    <p>Sync Committee Excel</p>
-                    <input type="file" id="xlUpload" accept=".xlsx" style="margin-top:10px;">
-                    <button class="btn" onclick="syncCommittees()" style="margin-top:10px; background:var(--teal);">Sync Live</button>
+                <div class="form-group" style="max-width: 380px; margin: 30px auto;">
+                    <label>Administrator Password</label>
+                    <input type="password" id="adminPass" placeholder="Enter secure password" onkeydown="if(event.key==='Enter')checkAdmin()">
+                    <button class="btn btn-full" onclick="checkAdmin()" style="margin-top: 14px;">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
                 </div>
-                <button class="btn" onclick="exportData()" style="background:#1D6F42; margin-top:20px;">Download Arrival Excel</button>
-                <div id="regTable" style="overflow-x:auto; margin-top:20px;"></div>
+            </div>
+            
+            <div id="adminControls" style="display:none;">
+                <div class="admin-stats">
+                    <div class="stat-card stat-card-1">
+                        <div class="stat-value" id="totalFlightArrivals">0</div>
+                        <div class="stat-label"><i class="fas fa-plane"></i> Flight Arrivals</div>
+                    </div>
+                    <div class="stat-card stat-card-2">
+                        <div class="stat-value" id="totalTrainArrivals">0</div>
+                        <div class="stat-label"><i class="fas fa-train"></i> Train Arrivals</div>
+                    </div>
+                    <div class="stat-card stat-card-3">
+                        <div class="stat-value" id="totalPickups">0</div>
+                        <div class="stat-label"><i class="fas fa-car"></i> Pickups Required</div>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 28px;">
+                    <h4><i class="fas fa-users-cog" style="color:var(--teal);margin-right:8px;"></i>Committee Data Management</h4>
+                    <p style="font-size: 0.85rem; margin: 8px 0 14px; color:#555;">
+                        Upload an Excel file (.xlsx) with columns: <strong>Committee Name</strong>, <strong>Name</strong>, <strong>Designation</strong>, <strong>Office Details</strong>
+                    </p>
+                    <input type="file" id="xlUpload" accept=".xlsx,.xls" style="margin-bottom:12px;">
+                    <br>
+                    <button class="btn btn-secondary" onclick="syncCommittees()">
+                        <i class="fas fa-sync"></i> Sync Committee Database
+                    </button>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap;">
+                    <button class="btn btn-success" onclick="exportFlightData()">
+                        <i class="fas fa-file-excel"></i> Export Flight Arrivals
+                    </button>
+                    <button class="btn btn-success" onclick="exportTrainData()">
+                        <i class="fas fa-file-excel"></i> Export Train Arrivals
+                    </button>
+                    <button class="btn btn-success" onclick="exportAllData()">
+                        <i class="fas fa-download"></i> Export All Data
+                    </button>
+                </div>
+
+                <div class="form-section-header">
+                    <i class="fas fa-plane"></i><span>Flight Arrivals Registry</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Sl.</th><th>Name</th><th>Organization</th><th>Flight No.</th><th>Date</th><th>Time</th><th>From</th><th>Terminal</th><th>Contact</th><th>Pickup</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody id="flightTableBody">
+                            <tr><td colspan="11" style="text-align:center;padding:30px;color:#999;">No flight arrivals registered yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-section-header" style="margin-top:32px;">
+                    <i class="fas fa-train"></i><span>Railway Arrivals Registry</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Sl.</th><th>Name</th><th>Organization</th><th>Train No.</th><th>Date</th><th>Time</th><th>From</th><th>Station</th><th>Contact</th><th>Pickup</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody id="trainTableBody">
+                            <tr><td colspan="11" style="text-align:center;padding:30px;color:#999;">No train arrivals registered yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </section>
 </main>
 
 <script>
+    let flightArrivals = [];
+    let trainArrivals = [];
+    let firebaseListenersSet = false;
+
+    // ─── Countdown Timer
+    (function tickTimer() {
+        const target = new Date("Feb 26, 2026 09:00:00").getTime();
+        function tick() {
+            const diff = target - Date.now();
+            if (diff <= 0) {
+                ['t-days','t-hours','t-mins','t-secs'].forEach(id => document.getElementById(id).textContent = '00');
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const pad = n => String(n).padStart(2,'0');
+            document.getElementById('t-days').textContent = pad(d);
+            document.getElementById('t-hours').textContent = pad(h);
+            document.getElementById('t-mins').textContent = pad(m);
+            document.getElementById('t-secs').textContent = pad(s);
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+
+    // ─── Enter Portal
     function enterPortal() {
-        document.getElementById('cover-page').style.transform = 'translateY(-100%)';
-        setTimeout(() => { document.getElementById('mainNav').style.display = 'flex'; }, 600);
+        const cover = document.getElementById('cover-page');
+        cover.style.transform = 'translateY(-100%)';
+        cover.style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('mainNav').style.display = 'flex';
+            cover.style.display = 'none';
+        }, 900);
     }
 
-    function navigate(id) {
+    // ─── Navigate
+    function navigate(pageId) {
         document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        window.scrollTo(0,0);
+        document.getElementById(pageId).classList.add('active');
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`[data-page="${pageId}"]`);
+        if (link) link.classList.add('active');
+        window.scrollTo(0, 0);
     }
 
+    // ─── Toast
+    function showToast(msg, isError = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show' + (isError ? ' error' : '');
+        setTimeout(() => t.classList.remove('show'), 4000);
+    }
+
+    // ─── Admin
     function checkAdmin() {
-        if(document.getElementById('adminPass').value === 'CWC@2026') {
+        if (document.getElementById('adminPass').value === 'CWC@2026') {
             document.getElementById('adminLogin').style.display = 'none';
             document.getElementById('adminControls').style.display = 'block';
-        } else { alert("Wrong Password"); }
+            showToast('Admin access granted!');
+            updateAdminStats();
+        } else {
+            showToast('Invalid password!', true);
+        }
     }
 
+    // ─── Submit Arrival
+    async function submitArrival(type) {
+        if (!window.db) { showToast('Database not ready. Please wait.', true); return; }
+        try {
+            const data = {};
+            if (type === 'flight') {
+                const name = document.getElementById('flight_name').value.trim();
+                const org = document.getElementById('flight_org').value.trim();
+                const date = document.getElementById('flight_date').value;
+                const contact = document.getElementById('flight_contact').value.trim();
+                const pickup = document.getElementById('flight_pickup').value;
+                if (!name || !org || !date || !contact || !pickup) { showToast('Please fill all required fields!', true); return; }
+                Object.assign(data, {
+                    type:'flight', name, organization:org,
+                    flightNumber: document.getElementById('flight_number').value,
+                    date, time: document.getElementById('flight_time').value,
+                    from: document.getElementById('flight_from').value,
+                    terminal: document.getElementById('flight_terminal').value,
+                    contact, pickup,
+                    remarks: document.getElementById('flight_remarks').value,
+                    timestamp: new Date().toISOString()
+                });
+                await window.addDoc(window.collection(window.db, "arrivals_flight"), data);
+                ['flight_name','flight_org','flight_number','flight_time','flight_from','flight_remarks'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('flight_terminal').selectedIndex = 0;
+                document.getElementById('flight_pickup').selectedIndex = 0;
+                document.getElementById('flight_date').value = '2026-02-25';
+            } else {
+                const name = document.getElementById('train_name').value.trim();
+                const org = document.getElementById('train_org').value.trim();
+                const date = document.getElementById('train_date').value;
+                const station = document.getElementById('train_station').value;
+                const contact = document.getElementById('train_contact').value.trim();
+                const pickup = document.getElementById('train_pickup').value;
+                if (!name || !org || !date || !station || !contact || !pickup) { showToast('Please fill all required fields!', true); return; }
+                Object.assign(data, {
+                    type:'train', name, organization:org,
+                    trainNumber: document.getElementById('train_number').value,
+                    date, time: document.getElementById('train_time').value,
+                    from: document.getElementById('train_from').value,
+                    station, contact, pickup,
+                    remarks: document.getElementById('train_remarks').value,
+                    timestamp: new Date().toISOString()
+                });
+                await window.addDoc(window.collection(window.db, "arrivals_train"), data);
+                ['train_name','train_org','train_number','train_time','train_from','train_remarks'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('train_station').selectedIndex = 0;
+                document.getElementById('train_pickup').selectedIndex = 0;
+                document.getElementById('train_date').value = '2026-02-25';
+            }
+            showToast(`${type === 'flight' ? 'Flight' : 'Train'} arrival details submitted successfully!`);
+        } catch(err) {
+            console.error(err);
+            showToast('Error submitting form. Please try again.', true);
+        }
+    }
+
+    // ─── Sync Committees
     async function syncCommittees() {
         const file = document.getElementById('xlUpload').files[0];
-        if(!file) return;
+        if (!file) { showToast('Please select an Excel file first!', true); return; }
+        if (!window.db) { showToast('Database not ready.', true); return; }
         const reader = new FileReader();
         reader.onload = async (e) => {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, {type: 'array'});
-            const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-            await window.setDoc(window.doc(window.db, "data", "committees"), { members: json });
-            alert("Database Updated!");
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+                const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                if (!json.length) { showToast('Excel file appears to be empty!', true); return; }
+                await window.setDoc(window.doc(window.db, "data", "committees"), {
+                    members: json,
+                    lastUpdated: new Date().toISOString()
+                });
+                showToast(`Committee database synced! (${json.length} records)`);
+            } catch(err) {
+                console.error(err);
+                showToast('Error syncing database!', true);
+            }
         };
         reader.readAsArrayBuffer(file);
     }
 
-    function initializeSync() {
-        window.onSnapshot(window.doc(window.db, "data", "committees"), (doc) => {
-            if (doc.exists()) {
-                const members = doc.data().members;
-                const groups = members.reduce((acc, m) => {
-                    const c = m['Committee Name'] || 'General';
-                    if(!acc[c]) acc[c] = [];
-                    acc[c].push(m);
-                    return acc;
-                }, {});
-                let html = '';
-                for (const [name, list] of Object.entries(groups)) {
-                    html += `<div class="committee-header">${name}</div><div class="member-grid">`;
-                    html += list.map(m => `<div class="member-card"><strong>${m.Name}</strong><br><small>${m.Designation}</small><p style="font-size:0.7rem; color:#666;">${m['Office Details']}</p></div>`).join('');
-                    html += `</div>`;
-                }
-                document.getElementById('committeeContainer').innerHTML = html;
-            }
+    // ─── Render Committees
+    function renderCommittees(members) {
+        const groups = members.reduce((acc, m) => {
+            const c = m['Committee Name'] || 'General';
+            if (!acc[c]) acc[c] = [];
+            acc[c].push(m);
+            return acc;
+        }, {});
+
+        let html = '';
+        for (const [name, list] of Object.entries(groups)) {
+            html += `<div class="committee-header">${name}</div><div class="member-grid">`;
+            html += list.map(m => `
+                <div class="member-card">
+                    <strong>${m.Name || ''}</strong>
+                    <small>${m.Designation || ''}</small>
+                    <p>${m['Office Details'] || ''}</p>
+                </div>
+            `).join('');
+            html += `</div>`;
+        }
+        document.getElementById('committeeContainer').innerHTML = html || '<p style="color:#999;">No committee data found.</p>';
+    }
+
+    // ─── Export Functions
+    function exportFlightData() {
+        if (!flightArrivals.length) { showToast('No flight arrivals to export!', true); return; }
+        const ws = XLSX.utils.json_to_sheet(flightArrivals.map((item,i) => ({'Sl.No':i+1,'Name':item.name,'Organization':item.organization,'Flight No.':item.flightNumber,'Date':item.date,'Time':item.time,'From':item.from,'Terminal':item.terminal,'Contact':item.contact,'Pickup':item.pickup,'Remarks':item.remarks})));
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Flight Arrivals");
+        XLSX.writeFile(wb, "Flight_Arrivals_Regatta_2026.xlsx"); showToast('Exported!');
+    }
+
+    function exportTrainData() {
+        if (!trainArrivals.length) { showToast('No train arrivals to export!', true); return; }
+        const ws = XLSX.utils.json_to_sheet(trainArrivals.map((item,i) => ({'Sl.No':i+1,'Name':item.name,'Organization':item.organization,'Train No.':item.trainNumber,'Date':item.date,'Time':item.time,'From':item.from,'Station':item.station,'Contact':item.contact,'Pickup':item.pickup,'Remarks':item.remarks})));
+        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Train Arrivals");
+        XLSX.writeFile(wb, "Train_Arrivals_Regatta_2026.xlsx"); showToast('Exported!');
+    }
+
+    function exportAllData() {
+        if (!flightArrivals.length && !trainArrivals.length) { showToast('No data to export!', true); return; }
+        const wb = XLSX.utils.book_new();
+        if (flightArrivals.length) { const ws = XLSX.utils.json_to_sheet(flightArrivals); XLSX.utils.book_append_sheet(wb, ws, "Flight Arrivals"); }
+        if (trainArrivals.length) { const ws = XLSX.utils.json_to_sheet(trainArrivals); XLSX.utils.book_append_sheet(wb, ws, "Train Arrivals"); }
+        XLSX.writeFile(wb, "All_Arrivals_Regatta_2026.xlsx"); showToast('All data exported!');
+    }
+
+    function updateAdminStats() {
+        const pickups = [...flightArrivals, ...trainArrivals].filter(a => a.pickup === 'Yes').length;
+        document.getElementById('totalFlightArrivals').textContent = flightArrivals.length;
+        document.getElementById('totalTrainArrivals').textContent = trainArrivals.length;
+        document.getElementById('totalPickups').textContent = pickups;
+    }
+
+    function updateFlightTable() {
+        const tbody = document.getElementById('flightTableBody');
+        tbody.innerHTML = flightArrivals.length
+            ? flightArrivals.map((item,i) => `<tr><td>${i+1}</td><td><strong>${item.name}</strong></td><td>${item.organization}</td><td><span class="badge badge-flight">${item.flightNumber||'N/A'}</span></td><td>${item.date}</td><td>${item.time||'N/A'}</td><td>${item.from||'N/A'}</td><td>${item.terminal||'N/A'}</td><td>${item.contact}</td><td><span class="badge ${item.pickup==='Yes'?'badge-yes':'badge-no'}">${item.pickup}</span></td><td>${item.remarks||'–'}</td></tr>`).join('')
+            : '<tr><td colspan="11" style="text-align:center;padding:28px;color:#999;">No flight arrivals registered yet</td></tr>';
+        updateAdminStats();
+    }
+
+    function updateTrainTable() {
+        const tbody = document.getElementById('trainTableBody');
+        tbody.innerHTML = trainArrivals.length
+            ? trainArrivals.map((item,i) => `<tr><td>${i+1}</td><td><strong>${item.name}</strong></td><td>${item.organization}</td><td><span class="badge badge-train">${item.trainNumber||'N/A'}</span></td><td>${item.date}</td><td>${item.time||'N/A'}</td><td>${item.from||'N/A'}</td><td>${item.station}</td><td>${item.contact}</td><td><span class="badge ${item.pickup==='Yes'?'badge-yes':'badge-no'}">${item.pickup}</span></td><td>${item.remarks||'–'}</td></tr>`).join('')
+            : '<tr><td colspan="11" style="text-align:center;padding:28px;color:#999;">No train arrivals registered yet</td></tr>';
+        updateAdminStats();
+    }
+
+    // ─── Initialize Firebase Listeners (called once Firebase is ready)
+    function setupFirebaseListeners() {
+        if (firebaseListenersSet || !window.db) return;
+        firebaseListenersSet = true;
+
+        // Committee data
+        window.onSnapshot(window.doc(window.db, "data", "committees"), (snap) => {
+            if (snap.exists()) renderCommittees(snap.data().members || []);
         });
 
-        window.onSnapshot(window.collection(window.db, "registrations"), (snap) => {
-            let html = '<table style="width:100%; border-collapse:collapse; font-size:0.8rem;"><tr style="background:#eee;"><th>Lead</th><th>Date</th><th>Hub</th></tr>';
-            snap.forEach(doc => {
-                const d = doc.data();
-                html += `<tr style="border-bottom:1px solid #eee;"><td>${d.lead}</td><td>${d.arrDate}</td><td>${d.hub}</td></tr>`;
-            });
-            html += '</table>';
-            document.getElementById('regTable').innerHTML = html;
+        // Flight arrivals
+        window.onSnapshot(window.collection(window.db, "arrivals_flight"), (snapshot) => {
+            flightArrivals = snapshot.docs.map(d => d.data());
+            updateFlightTable();
+        });
+
+        // Train arrivals
+        window.onSnapshot(window.collection(window.db, "arrivals_train"), (snapshot) => {
+            trainArrivals = snapshot.docs.map(d => d.data());
+            updateTrainTable();
         });
     }
 
-    document.getElementById('regForm').onsubmit = async (e) => {
-        e.preventDefault();
-        await window.addDoc(window.collection(window.db, "registrations"), {
-            org: document.getElementById('org').value,
-            lead: document.getElementById('lead').value,
-            arrDate: document.getElementById('arrDate').value,
-            arrTime: document.getElementById('arrTime').value,
-            hub: document.getElementById('hub').value
-        });
-        alert("Registration Saved!");
-        e.target.reset();
-    };
-
-    function exportData() {
-        XLSX.writeFile(XLSX.utils.table_to_book(document.getElementById("regTable")), "Arrival_Logistics.xlsx");
-    }
-
-    const regattaDate = new Date("Feb 26, 2026 08:00:00").getTime();
-    setInterval(() => {
-        const diff = regattaDate - new Date().getTime();
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        document.getElementById('timer').innerHTML = `${d}d : ${h}h Remaining`;
-    }, 1000);
+    // Wait for Firebase module to be ready
+    document.addEventListener('firebaseReady', setupFirebaseListeners);
+    // Fallback poll in case event already fired
+    const fbPoll = setInterval(() => {
+        if (window.db) { setupFirebaseListeners(); clearInterval(fbPoll); }
+    }, 300);
 </script>
+
 </body>
 </html>
